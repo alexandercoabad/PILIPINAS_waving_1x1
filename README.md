@@ -2,7 +2,7 @@
 
 #  Philippine flag waving (1x1 tile)
 
-The 2x1 version used a bitmap ROM for the flag; this one draws the flag with geometry so it fits a single tile.
+The 1x1 version used a bitmap ROM for the flag; this one draws the flag with geometry so it fits a single tile.
  VGA Playground link: https://fpga.vga-playground.pages.dev/?repo=https://github.com/alexandercoabad/PILIPINAS_waving_2x1
 
 
