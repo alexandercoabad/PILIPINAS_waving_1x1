@@ -1,8 +1,26 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+#  Philippine flag waving (1x1 tile)
 
-- [Read the documentation for project](docs/info.md)
+The 2x1 version used a bitmap ROM for the flag; this one draws the flag with geometry so it fits a single tile.
+ VGA Playground link: https://fpga.vga-playground.pages.dev/?repo=https://github.com/alexandercoabad/PILIPINAS_waving_2x1
+
+
+https://github.com/user-attachments/assets/380bf0b2-46fd-42cb-9b17-bb54088932b9
+
+
+https://github.com/user-attachments/assets/53ced418-acb1-45d7-a9ab-bcf0008380f4
+
+
+Link to 3D viewer: https://gds-viewer.tinytapeout.com/?model=https://alexandercoabad.github.io/PILIPINAS_waving_2x1/tinytapeout.oas&pdk=gf180mcuD
+
+
+
+<img width="2596" height="618" alt="image" src="https://github.com/user-attachments/assets/7c3ab913-0f25-4dbd-86d3-bf37dbe9bb44" />
+
+
+
+
 
 ## What is Tiny Tapeout?
 
