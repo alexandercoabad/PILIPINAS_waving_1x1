@@ -90,27 +90,50 @@ module tt_um_Pilipinas_waving_1x1 (
         inx1 <= (xd[10:7] == 4'd0) & video_active;
     end
 
-    // ---- t1 -> t2: wave (columns of 2 pixels, displacement in single pixels, amplitude up to 6, none at the hoist)
+    // ---- t1 -> t2: wave (columns of 2 pixels, displacement in single pixels)
+    // One full sine period over the 128-pixel flag, amplitude 7 pixels, the same on every column (no clipping, no steps in the
+    // amplitude), so neighbouring columns never differ by more than a pixel. The phase advances one column per frame.
     wire [5:0] ph = x1[6:1] - wave_t;
-    wire [3:0] k  = ph[4] ? ~ph[3:0] : ph[3:0];
 
-    reg [2:0] mag;                                   // round(6 * sin((k + 0.5) * pi / 32))
+    reg [2:0] mag;                                   // round(7 * sin(pi * ph[4:0] / 32)), sign in ph[5]
     always @(*) begin
-        case (k)
-            4'd0:  mag = 3'd0;  4'd1:  mag = 3'd1;  4'd2:  mag = 3'd1;  4'd3:  mag = 3'd2;
-            4'd4:  mag = 3'd2;  4'd5:  mag = 3'd3;  4'd6:  mag = 3'd3;  4'd7:  mag = 3'd4;
-            4'd8:  mag = 3'd4;  4'd9:  mag = 3'd5;  4'd10: mag = 3'd5;  4'd11: mag = 3'd5;
-            default: mag = 3'd6;
+        case (ph[4:0])
+            5'd0: mag = 3'd0;
+            5'd1: mag = 3'd1;
+            5'd2: mag = 3'd1;
+            5'd3: mag = 3'd2;
+            5'd4: mag = 3'd3;
+            5'd5: mag = 3'd3;
+            5'd6: mag = 3'd4;
+            5'd7: mag = 3'd4;
+            5'd8: mag = 3'd5;
+            5'd9: mag = 3'd5;
+            5'd10: mag = 3'd6;
+            5'd11: mag = 3'd6;
+            5'd12: mag = 3'd6;
+            5'd13: mag = 3'd7;
+            5'd14: mag = 3'd7;
+            5'd15: mag = 3'd7;
+            5'd16: mag = 3'd7;
+            5'd17: mag = 3'd7;
+            5'd18: mag = 3'd7;
+            5'd19: mag = 3'd7;
+            5'd20: mag = 3'd6;
+            5'd21: mag = 3'd6;
+            5'd22: mag = 3'd6;
+            5'd23: mag = 3'd5;
+            5'd24: mag = 3'd5;
+            5'd25: mag = 3'd4;
+            5'd26: mag = 3'd4;
+            5'd27: mag = 3'd3;
+            5'd28: mag = 3'd3;
+            5'd29: mag = 3'd2;
+            5'd30: mag = 3'd1;
+            5'd31: mag = 3'd1;
         endcase
     end
 
-    // the amplitude grows by one pixel every 16 pixels from x = 32 (the sun stays flat), so neighbouring columns never differ by
-    // more than a pixel
-    wire [2:0] lim  = {1'b0, x1[6:4]} - 3'd1;                  // 1..6 for x1 >= 32
-    wire       flat = ~x1[6] & ~x1[5];                         // x1 < 32
-    wire [2:0] magt = flat ? 3'd0 : (mag > lim) ? lim : mag;
-
-    wire [10:0] row = ph[5] ? y1 + {8'd0, magt} : y1 - {8'd0, magt};
+    wire [10:0] row = ph[5] ? y1 + {8'd0, mag} : y1 - {8'd0, mag};
 
     reg [6:0] x2;
     reg [5:0] fy2;

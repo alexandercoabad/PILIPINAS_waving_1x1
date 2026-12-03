@@ -66,20 +66,20 @@ async def test_flag_bounces_and_text(dut):
     for col, name in (((1, 1, 1), "white"), ((0, 0, 1), "blue"), ((1, 0, 0), "red"), ((1, 1, 0), "gold")):
         assert col in seen, f"{name} missing from the flag"
 
-    # --- it moves one pixel per frame, right and up (from (200, 100) at reset): compare the left edge of the flag (the cloth is flat
-    #     there) and its top
-    def hoist(frame):
-        pts = []
+    # --- it moves one pixel per frame, right and up (from (200, 100) at reset). The cloth waves over the whole flag, so compare the
+    #     bounding box: its left edge and its top line (the wave only shifts columns up and down by up to 7 pixels, and the set of
+    #     displacements is the same in every frame)
+    def corner(frame):
+        xs, tops = [], []
         for line in range(LINES):
-            for x in range(640):
-                p = pins(frame[line * H_TOTAL + x])
-                if p["r"] or p["g"] or p["b"]:
-                    pts.append((x, line))
-                    break
-        x0 = min(x for x, _ in pts)
-        return x0, min(l for x, l in pts if x == x0)
+            row = [pins(v) for v in frame[line * H_TOTAL:line * H_TOTAL + 640]]
+            hit = [i for i, p in enumerate(row) if p["r"] or p["g"] or p["b"]]
+            if hit:
+                xs.append(hit[0])
+                tops.append(line)
+        return min(xs), min(tops)
 
-    h0, h1 = hoist(frames[0]), hoist(frames[1])
-    dut._log.info(f"hoist top corner {h0} -> {h1}")
+    h0, h1 = corner(frames[0]), corner(frames[1])
+    dut._log.info(f"flag bounding box corner {h0} -> {h1}")
     assert h1[0] - h0[0] == 1, "the flag must move one pixel to the right per frame"
     assert h1[1] - h0[1] == -1, "the flag must move one line up per frame"
