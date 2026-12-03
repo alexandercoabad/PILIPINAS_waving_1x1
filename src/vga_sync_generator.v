@@ -44,22 +44,33 @@ module vga_sync_generator (
   parameter V_SYNC_END = V_DISPLAY + V_BOTTOM + V_SYNC - 1;
   parameter V_MAX = V_DISPLAY + V_TOP + V_BOTTOM + V_SYNC - 1;
 
-  wire hmaxxed = (hpos == H_MAX) || reset;  // set when hpos is maximum
-  wire vmaxxed = (vpos == V_MAX) || reset;  // set when vpos is maximum
+  wire hmaxxed = (hpos == H_MAX);  // set when hpos is maximum
+  wire vmaxxed = (vpos == V_MAX);  // set when vpos is maximum
+
+  // hpos / vpos use an asynchronous reset, which maps to the reset pin of the library flip-flop. Folding the reset into the
+  // counter logic (as the original template did with "|| reset") lets synthesis re-factor it into a form that is only correct
+  // for 0/1 values: in the gate-level simulation vpos[0] then stays X after reset and the X spreads to the outputs.
 
   // horizontal position counter
-  always @(posedge clk) begin
-    hsync <= (hpos >= H_SYNC_START && hpos <= H_SYNC_END);
-    if (hmaxxed) hpos <= 0;
-    else hpos <= hpos + 1;
+  always @(posedge clk or posedge reset) begin
+    if (reset) hpos <= 10'd0;
+    else if (hmaxxed) hpos <= 10'd0;
+    else hpos <= hpos + 10'd1;
   end
 
   // vertical position counter
+  always @(posedge clk or posedge reset) begin
+    if (reset) vpos <= 10'd0;
+    else if (hmaxxed) begin
+      if (vmaxxed) vpos <= 10'd0;
+      else vpos <= vpos + 10'd1;
+    end
+  end
+
+  // sync pulses (follow the counters, which are known after reset)
   always @(posedge clk) begin
+    hsync <= (hpos >= H_SYNC_START && hpos <= H_SYNC_END);
     vsync <= (vpos >= V_SYNC_START && vpos <= V_SYNC_END);
-    if (hmaxxed)
-      if (vmaxxed) vpos <= 0;
-      else vpos <= vpos + 1;
   end
 
   // display_on is set when beam is in "safe" visible frame
